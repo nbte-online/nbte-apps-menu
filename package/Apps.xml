@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Apps: one "Apps" row in My Vehicle that lists our apps; each button shows that app's own screen
+     (sdk nbte_apps.hpp). Rows of apps that are not installed are hidden at run time. Ids shared with
+     src/apps_app.cpp; the order here is the order on screen, App Installer always first. -->
+<pluginApps>
+  <pluginApp applicationType="VehicleInformation" applicationWeight="215" text="Apps">
+    <entryButton id="7" action="700" />
+    <actions>
+      <hmiAction id="700" target="710" />
+      <raAction id="721" />
+      <raAction id="722" />
+      <raAction id="723" />
+      <raAction id="724" />
+      <raAction id="725" />
+      <raAction id="726" />
+      <raAction id="727" />
+    </actions>
+    <models>
+      <raDataModel id="741" />
+    </models>
+    <hmiStates>
+      <hmiState id="710" text="Apps">
+        <components>
+          <button id="751" action="721" text="App Installer" />
+          <button id="752" action="722" text="CarPlay Hints" />
+          <button id="753" action="723" text="RaceChrono Display" />
+          <button id="754" action="724" text="OBD Adapter" />
+          <button id="755" action="725" text="Hero Image" />
+          <button id="756" action="726" text="Internet" />
+          <button id="757" action="727" text="Weather" />
+          <label id="761" model="741" text="Apps"><properties><property id="2" value="false"/></properties></label>
+        </components>
+      </hmiState>
+    </hmiStates>
+  </pluginApp>
+</pluginApps>
