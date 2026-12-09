@@ -1,0 +1,12 @@
+{
+  "name": "Apps",
+  "version": "0.2.0",
+  "sha256": "c0ff60c22899c0dbce53c443f03c4308594e2a785a29ab386dcc724f4d1ff55e",
+  "bytes": 26106,
+  "files": 5,
+  "released": "2026-12-09",
+  "notes": [
+    "The list is found at run time: every installed app with apps_list in its nbtapp.ini, App Installer first"
+  ],
+  "requires": []
+}
