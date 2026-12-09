@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 from nbte.emu import guest, menu, tiles                                     # noqa: E402
 
 APPS = ("m", 4, 5)                      # main menu > My Vehicle > Apps
-HUB_LOG = "/dev/shmem/apps-app.log"     # the Apps plugin writes "open <Plugin> -> ok" there
+HUB_LOG = "/dev/shmem/Apps-app.log"     # the Apps plugin writes "open <Plugin> -> ok" there
 
 
 def last_opened():
