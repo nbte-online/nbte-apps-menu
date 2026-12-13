@@ -3,9 +3,11 @@
 Ukrainian: [README.uk.md](README.uk.md)
 
 One row in My Vehicle that opens the app manager: a grid of the installed apps drawn by App Installer
-(Deck >= 1.6.0), App Installer included. A tile's card has Open, Update (when the account's catalog has a newer
-version) and Remove; the first tile, **Get apps**, is the store (App Installer's Add apps, with the Official and
-the Community tabs). The listed apps have no row of their own in My Vehicle, so the menu stays short.
+(Deck >= 1.6.0), App Installer included. A press on an installed app opens it at
+once (Deck >= 1.6.3); Install, Update and Remove live in App Installer's store: a press on an app not installed yet,
+on Apps itself or on an app with no screen of its own opens its store card, and Back returns here. The first tile,
+**Get apps**, is the store (App Installer's Add apps, with the Official and the Community tabs).
+The listed apps have no row of their own in My Vehicle, so the menu stays short.
 
 ## How it works
 
@@ -22,6 +24,15 @@ the Community tabs). The listed apps have no row of their own in My Vehicle, so 
 - An app that should be listed only here hides its own row: its XML entry is
   `applicationType="Custom" insertStateID="3"`. Screen 3 is the stock main menu: it has no list for a row, but it is
   a valid parent for the app's screen.
+
+## The Apps tile on the home screen (0.4.0)
+
+Pad 750 "Apps" goes into the **ConnectedDrive** tile: choose it once in Options > Contents of main menu. It shows a
+2 x 2 grid picture and "N apps installed"; a **touch** on the tile opens the app manager, a knob press opens the
+ConnectedDrive menu as for stock tiles. Another tile (Communication, Navigation) cannot take it: the HMI puts every
+plugin pad into the ConnectedDrive tile (docs/connecteddrive-weather.md 18.12). The label and pictures come from
+`res/make_db.py` (`Apps_ALL_Texts.zip`, `Apps_ALL_Images.zip`); `tests/test_tile.py` checks the ids and the line
+length.
 
 ## Adding an app to the list
 

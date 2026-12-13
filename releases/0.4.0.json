@@ -1,0 +1,14 @@
+{
+  "name": "Apps",
+  "version": "0.4.0",
+  "sha256": "61e963f6d0bdf34b700a045658ef690b4640b7a6682a11b0f6bca5cea83b11d9",
+  "bytes": 38926,
+  "files": 7,
+  "released": "2026-12-14",
+  "notes": [
+    "Apps tile on the home screen (ConnectedDrive tile): a touch opens the manager; a press on an installed app opens it; Install, Update and Remove are in App Installer's store card"
+  ],
+  "requires": [
+    "app:Deck>=1.6.3"
+  ]
+}

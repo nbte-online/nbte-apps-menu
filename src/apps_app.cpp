@@ -11,18 +11,23 @@
 //
 // ids shared with Apps.xml: hmiStates 720 / 722 / 724 (the list, a card, a card over a card), focusEvents 70..72 to
 // them, raListModel 740 (blank rows), raAction 742 (press), selectAction 743, label model 741.
+// The "Apps" main-menu tile: pad 750 (raListModel 744, LT_Table_ID6L_Not_Pad) shows a picture and how many apps are
+// installed; the user picks it once in Options > Contents of main menu (ConnectedDrive tile). A tap on the tile opens
+// the list (pad action 700); the knob opens the tile's own menu, as for stock tiles.
 // Log: /dev/shmem/Apps-app.log
 #include "nbte_plugin.hpp"
 #include "nbte_apps.hpp"
 #include "nbte_deck_window.hpp"
+#include "nbte_pad.hpp"
 
-#define APPS_VERSION "0.3.1"
+#define APPS_VERSION "0.4.0"
 
 namespace {
 
 const unsigned kListState = 720, kCardState = 722, kCard2State = 724;
 const unsigned kEventList = 70, kEventCard = 71, kEventCard2 = 72;
 const unsigned kRingModel = 740, kModelLabel = 741, kActPress = 742, kActSelect = 743;
+const unsigned kPadModel = 744, kTileImage = 57010;   // ids shared with Apps.xml and res/make_db.py
 const unsigned kPollMs = 250, kPollsAfter = 8;          // a few polls after the last state went: the window closes
 
 void logLine(const char* line) { nbte::log("%s", line); }
@@ -34,9 +39,23 @@ void goMain(bmw::PluginApp*) {                          // the store's Settings 
 nbte::DeckWindow g_window = {"aa open apps", {kListState, kCardState, kCard2State},
                              {kEventList, kEventCard, kEventCard2}, 3, kRingModel, &goMain, 0, &logLine};
 
+/* The tile: the apps picture over "N apps installed" (NoMessage_Text holds about 20 characters). */
+void showTile(bmw::PluginApp* app) {
+    nbte::ListedApp rows[40];
+    unsigned count = nbte::listApps(rows, sizeof rows / sizeof rows[0]);
+    char line[32];
+    snprintf(line, sizeof line, count == 1 ? "1 app installed" : "%u apps installed", count);
+    nbte::PadRow().image(kTileImage).text(" ").flag(true).text(line).show(app, kPadModel);
+    nbte::log("tile: %u apps", count);
+}
+
 bool openOne(const char* name) {
     if (nbte::openApp(name)) return true;
-    nbte::deckOpen(g_window);                           // no screen to show: back to the list
+    static char cmd[48];                                // no screen to show: the app's card instead
+    snprintf(cmd, sizeof cmd, "aa open apps:%s", name);
+    g_window.openCmd = cmd;
+    nbte::deckOpen(g_window);
+    g_window.openCmd = "aa open apps";
     return false;
 }
 
@@ -65,6 +84,7 @@ void shown(unsigned level, bool on) {
         }
         bool fresh = found && strncmp(version, "1.", 2) == 0 && strtol(version + 2, 0, 10) >= 6;
         app->updateModel(kModelLabel, fresh ? "Apps " APPS_VERSION : "Needs App Installer 1.6.0 or newer");
+        showTile(app);
     }
     g_idle = 0;
     g_tick.start(app, kPollMs, &tick);
@@ -85,6 +105,7 @@ bool start(bmw::PluginApp* app) {
     nbte::onScreen(app, kCardState, bmw::kHandlerShown, &onCardShown);
     nbte::onScreen(app, kCard2State, bmw::kHandlerShown, &onCard2Shown);
     app->updateModel(kModelLabel, "Apps " APPS_VERSION);
+    showTile(app);
     return true;
 }
 
