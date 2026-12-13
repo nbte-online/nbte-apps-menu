@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!-- Apps: one "Apps" row in My Vehicle that opens the app manager. App Installer's renderer (apps/deck, addapps-qnx)
      draws it over these states: the installed apps (Open, Update, Remove), and "Get apps", the store with the
-     nbte apps and Community tabs. Each state holds only a list of blank rows (raListModel 740): the knob.
+     Official and Community tabs. Each state holds only a list of blank rows (raListModel 740): the knob.
      selectAction 743 reports the row, a press (raAction 742) works the selection; focusEvents 70..72 let App
      Installer's daemon move the HMI between the depths (list, card, card over card). The label (model 741) is seen
      only while nothing is drawn over the screen. Ids shared with src/apps_app.cpp. -->

@@ -1,0 +1,14 @@
+{
+  "name": "Apps",
+  "version": "0.3.1",
+  "sha256": "bd9f7b0ea2e2d12657951dabc1e08bd66e25cf2689197fab237170a04b9ab8de",
+  "bytes": 27401,
+  "files": 5,
+  "released": "2026-12-13",
+  "notes": [
+    "The knob no longer drops its first notch on a card"
+  ],
+  "requires": [
+    "app:Deck>=1.6.0"
+  ]
+}

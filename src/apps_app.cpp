@@ -16,7 +16,7 @@
 #include "nbte_apps.hpp"
 #include "nbte_deck_window.hpp"
 
-#define APPS_VERSION "0.3.0"
+#define APPS_VERSION "0.3.1"
 
 namespace {
 
