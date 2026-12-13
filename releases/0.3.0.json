@@ -1,0 +1,14 @@
+{
+  "name": "Apps",
+  "version": "0.3.0",
+  "sha256": "528719e3f98042cccaaa74303926caa126e473e965ffb3ff9a06a0322032ffa1",
+  "bytes": 27382,
+  "files": 5,
+  "released": "2026-12-13",
+  "notes": [
+    "App manager drawn by App Installer (1.6.1 or newer): installed apps plus the official apps to get, Open / Update / Remove on the card, Get apps opens the store."
+  ],
+  "requires": [
+    "app:Deck>=1.6.0"
+  ]
+}

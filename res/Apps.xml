@@ -1,93 +1,42 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Apps: one "Apps" row in My Vehicle with a list of the installed apps that ask for it (nbtapp.ini apps_list).
-     The screen has 24 buttons: row i is button 850+i, raAction 770+i, text from raDataModel 800+i. The plugin
-     fills them each time the screen gets the focus, hides the unused ones and opens the picked app's own screen
-     (sdk nbte_apps.hpp). Ids shared with src/apps_app.cpp. -->
+<!-- Apps: one "Apps" row in My Vehicle that opens the app manager. App Installer's renderer (apps/deck, addapps-qnx)
+     draws it over these states: the installed apps (Open, Update, Remove), and "Get apps", the store with the
+     Official and Community tabs. Each state holds only a list of blank rows (raListModel 740): the knob.
+     selectAction 743 reports the row, a press (raAction 742) works the selection; focusEvents 70..72 let App
+     Installer's daemon move the HMI between the depths (list, card, card over card). The label (model 741) is seen
+     only while nothing is drawn over the screen. Ids shared with src/apps_app.cpp. -->
 <pluginApps>
   <pluginApp applicationType="VehicleInformation" applicationWeight="215" text="Apps">
     <entryButton id="7" action="700" />
     <actions>
-      <hmiAction id="700" target="710" />
-      <raAction id="770" />
-      <raAction id="771" />
-      <raAction id="772" />
-      <raAction id="773" />
-      <raAction id="774" />
-      <raAction id="775" />
-      <raAction id="776" />
-      <raAction id="777" />
-      <raAction id="778" />
-      <raAction id="779" />
-      <raAction id="780" />
-      <raAction id="781" />
-      <raAction id="782" />
-      <raAction id="783" />
-      <raAction id="784" />
-      <raAction id="785" />
-      <raAction id="786" />
-      <raAction id="787" />
-      <raAction id="788" />
-      <raAction id="789" />
-      <raAction id="790" />
-      <raAction id="791" />
-      <raAction id="792" />
-      <raAction id="793" />
+      <hmiAction id="700" target="720" />
+      <raAction id="742" />
+      <raAction id="743" />
     </actions>
     <models>
       <raDataModel id="741" />
-      <raDataModel id="800" />
-      <raDataModel id="801" />
-      <raDataModel id="802" />
-      <raDataModel id="803" />
-      <raDataModel id="804" />
-      <raDataModel id="805" />
-      <raDataModel id="806" />
-      <raDataModel id="807" />
-      <raDataModel id="808" />
-      <raDataModel id="809" />
-      <raDataModel id="810" />
-      <raDataModel id="811" />
-      <raDataModel id="812" />
-      <raDataModel id="813" />
-      <raDataModel id="814" />
-      <raDataModel id="815" />
-      <raDataModel id="816" />
-      <raDataModel id="817" />
-      <raDataModel id="818" />
-      <raDataModel id="819" />
-      <raDataModel id="820" />
-      <raDataModel id="821" />
-      <raDataModel id="822" />
-      <raDataModel id="823" />
+      <raListModel id="740" />
     </models>
+    <events>
+      <focusEvent id="70" target="720" />
+      <focusEvent id="71" target="722" />
+      <focusEvent id="72" target="724" />
+    </events>
     <hmiStates>
-      <hmiState id="710" text="Apps">
+      <hmiState id="720" text="Apps">
         <components>
-          <button id="850" action="770" model="800" text=" " />
-          <button id="851" action="771" model="801" text=" " />
-          <button id="852" action="772" model="802" text=" " />
-          <button id="853" action="773" model="803" text=" " />
-          <button id="854" action="774" model="804" text=" " />
-          <button id="855" action="775" model="805" text=" " />
-          <button id="856" action="776" model="806" text=" " />
-          <button id="857" action="777" model="807" text=" " />
-          <button id="858" action="778" model="808" text=" " />
-          <button id="859" action="779" model="809" text=" " />
-          <button id="860" action="780" model="810" text=" " />
-          <button id="861" action="781" model="811" text=" " />
-          <button id="862" action="782" model="812" text=" " />
-          <button id="863" action="783" model="813" text=" " />
-          <button id="864" action="784" model="814" text=" " />
-          <button id="865" action="785" model="815" text=" " />
-          <button id="866" action="786" model="816" text=" " />
-          <button id="867" action="787" model="817" text=" " />
-          <button id="868" action="788" model="818" text=" " />
-          <button id="869" action="789" model="819" text=" " />
-          <button id="870" action="790" model="820" text=" " />
-          <button id="871" action="791" model="821" text=" " />
-          <button id="872" action="792" model="822" text=" " />
-          <button id="873" action="793" model="823" text=" " />
-          <label id="761" model="741" text="Apps"><properties><property id="2" value="false"/></properties></label>
+          <label id="761" model="741" text="Apps" />
+          <list id="731" model="740" action="742" selectAction="743" />
+        </components>
+      </hmiState>
+      <hmiState id="722" parentId="720" text="Apps">
+        <components>
+          <list id="733" model="740" action="742" selectAction="743" />
+        </components>
+      </hmiState>
+      <hmiState id="724" parentId="722" text="Apps">
+        <components>
+          <list id="735" model="740" action="742" selectAction="743" />
         </components>
       </hmiState>
     </hmiStates>

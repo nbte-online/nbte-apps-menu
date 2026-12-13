@@ -1,5 +1,5 @@
-"""The Apps list: Apps.xml and apps_app.cpp agree on ids, and every app that asks for the list (nbtapp.ini apps_list)
-can be opened from it and has no row of its own elsewhere."""
+"""Apps, the manager: Apps.xml and apps_app.cpp agree on ids, and every app that asks for a place in Apps (nbtapp.ini
+apps_list) can be opened from it and has no row of its own elsewhere."""
 import glob
 import os
 import re
@@ -45,24 +45,33 @@ def plugin_xml(res):
 
 
 def constant(source, name):
-    return int(re.search(r"const unsigned %s = (\d+);" % name, source).group(1))
+    return int(re.search(r"\b%s = (\d+)[;,]" % name, source).group(1))
 
 
 class AppsScreen(unittest.TestCase):
-    """The list screen of Apps itself."""
+    """The manager screen of Apps itself: states with the knob list, events to them, ids as in the source."""
 
-    def test_rows_follow_the_id_scheme_of_the_source(self):
+    def test_states_events_and_list_follow_the_source(self):
         source = read(os.path.join(APP, "src", "apps_app.cpp"))
         root = ET.parse(os.path.join(APP, "res", "Apps.xml")).getroot()
-        rows = constant(source, "kMaxRows")
-        button, action, model = (constant(source, name) for name in ("kFirstButton", "kFirstAction", "kFirstModel"))
-        expected = [(button + i, action + i, model + i) for i in range(rows)]
-        found = [(int(b.get("id")), int(b.get("action")), int(b.get("model"))) for b in root.iter("button")]
-        self.assertEqual(found, expected)
-        self.assertEqual({int(a.get("id")) for a in root.iter("raAction")}, {action + i for i in range(rows)})
-        models = {int(m.get("id")) for m in root.iter("raDataModel")}
-        self.assertLessEqual({model + i for i in range(rows)} | {constant(source, "kModelVersion")}, models)
-        self.assertEqual(int(root.find(".//hmiState").get("id")), constant(source, "kMainState"))
+        states = [constant(source, n) for n in ("kListState", "kCardState", "kCard2State")]
+        events = [constant(source, n) for n in ("kEventList", "kEventCard", "kEventCard2")]
+        found = {int(s.get("id")): s for s in root.iter("hmiState")}
+        self.assertEqual(sorted(found), states)
+        self.assertEqual({int(e.get("id")): int(e.get("target")) for e in root.iter("focusEvent")},
+                         dict(zip(events, states)))
+        ring, press, select = (constant(source, n) for n in ("kRingModel", "kActPress", "kActSelect"))
+        for state in states:
+            lists = list(found[state].iter("list"))
+            self.assertEqual(len(lists), 1, state)
+            self.assertEqual((int(lists[0].get("model")), int(lists[0].get("action")),
+                              int(lists[0].get("selectAction"))), (ring, press, select))
+        self.assertEqual(int(root.find(".//entryButton/..").find("actions/hmiAction").get("target")), states[0])
+        self.assertEqual(found[states[1]].get("parentId"), str(states[0]))
+        self.assertEqual(found[states[2]].get("parentId"), str(states[1]))
+
+    def test_needs_the_app_installer_that_draws_it(self):
+        self.assertEqual(ini_values(os.path.join(APP, "res", "nbtapp.ini"))["requires"], "app:Deck>=1.6.0")
 
 
 @unittest.skipUnless(MONOREPO, "the other apps are in the monorepo only")

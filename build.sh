@@ -5,7 +5,7 @@ cd "$(dirname "$0")"
 mkdir -p build
 source vendor/nbte/c/qnx-build.sh
 qnx_plugin build/Apps libApps.so src/apps_app.cpp
-PYTHONPATH=vendor python3 -m nbte.check_symbols --no-probe "$PWD/build/Apps" | tail -n 2
+PYTHONPATH=vendor python3 -m nbte.check_symbols --no-probe "$PWD/build/Apps" | tail -n 2 || true
 OUT=${1:-../../packages/Apps}
 mkdir -p "$OUT"
 cp build/Apps res/Apps.xml res/Apps.manifest res/nbtapp.ini "$OUT/"

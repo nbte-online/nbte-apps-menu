@@ -1,65 +1,90 @@
-// apps_app.cpp - libApps.so: the "Apps" row in My Vehicle for NBT Evo: one screen with the installed apps instead of
-// a row each.
+// apps_app.cpp - libApps.so: the "Apps" row in My Vehicle for NBT Evo: the app manager.
 //
-// The rows are found at run time, each time the screen gets the focus: every installed app whose nbtapp.ini has
-// apps_list=yes (App Installer: first) is a button with that app's title (nbte::listApps). So an app joins the list
-// by being installed, Apps itself does not change. A button shows the main screen of its app (nbte_apps.hpp: the
-// app exports nbte_open_screen, all plugins share the HMI process); Back returns here.
+// The screen is App Installer's (apps/deck): its renderer draws the installed apps as tiles over this plugin's
+// states, each app with a card (Open, Update when the account has a newer one, Remove), and "Get apps", the store
+// with the Official and Community tabs. This plugin is the knob and the HMI side only (sdk nbte_deck_window.hpp):
+// it sends "aa open apps" to App Installer's daemon, the rows of a hidden list as steps, presses, and follows the
+// daemon: a deeper state for a card, App Installer's own screen for its Settings tile, an app's own screen for Open
+// (nbte::openApp, nbte_apps.hpp; Back returns here).
 //
-// The screen is kMaxRows buttons, not a list component: a <list> fed by a raListModel shows its rows, but in the
-// emulator a press on a row reached the plugin neither as a raAction nor as a combinedAction (2026-12-09).
+// Needs App Installer (Deck) 1.6.0 or newer: nbtapp.ini requires it, the label says so when it is missing.
 //
-// ids shared with Apps.xml: hmiState 710; row i = button 850+i, raAction 770+i, raDataModel 800+i; version label
-// (raDataModel 741). Log: /dev/shmem/Apps-app.log
+// ids shared with Apps.xml: hmiStates 720 / 722 / 724 (the list, a card, a card over a card), focusEvents 70..72 to
+// them, raListModel 740 (blank rows), raAction 742 (press), selectAction 743, label model 741.
+// Log: /dev/shmem/Apps-app.log
 #include "nbte_plugin.hpp"
 #include "nbte_apps.hpp"
+#include "nbte_deck_window.hpp"
 
-#define APPS_VERSION "0.2.0"
+#define APPS_VERSION "0.3.0"
 
 namespace {
 
-const unsigned kMainState = 710;
-const unsigned kModelVersion = 741;
-const unsigned kFirstAction = 770;
-const unsigned kFirstModel = 800;
-const unsigned kFirstButton = 850;
-const unsigned kMaxRows = 24;
+const unsigned kListState = 720, kCardState = 722, kCard2State = 724;
+const unsigned kEventList = 70, kEventCard = 71, kEventCard2 = 72;
+const unsigned kRingModel = 740, kModelLabel = 741, kActPress = 742, kActSelect = 743;
+const unsigned kPollMs = 250, kPollsAfter = 8;          // a few polls after the last state went: the window closes
 
-nbte::ListedApp g_rows[kMaxRows];
-unsigned g_rowCount;
+void logLine(const char* line) { nbte::log("%s", line); }
 
-void showList(bmw::PluginApp* app) {
-    g_rowCount = nbte::listApps(g_rows, kMaxRows);
-    for (unsigned i = 0; i < kMaxRows; i++) {
-        bool used = i < g_rowCount;
-        if (used) app->updateModel(kFirstModel + i, g_rows[i].title);
-        app->setProperty(kFirstButton + i, bmw::kPropVisible, bmw::Parcel(used));
+void goMain(bmw::PluginApp*) {                          // the store's Settings tile: App Installer's own screen
+    nbte::log("open Deck -> %d", (int)nbte::openApp("Deck"));
+}
+
+nbte::DeckWindow g_window = {"aa open apps", {kListState, kCardState, kCard2State},
+                             {kEventList, kEventCard, kEventCard2}, 3, kRingModel, &goMain, 0, &logLine};
+
+bool openOne(const char* name) {
+    if (nbte::openApp(name)) return true;
+    nbte::deckOpen(g_window);                           // no screen to show: back to the list
+    return false;
+}
+
+nbte::Timer g_tick;
+unsigned g_idle;
+
+void tick() {
+    bmw::PluginApp* app = nbte::app();
+    if (!app) return;
+    nbte::deckPoll(g_window, app);
+    g_idle = nbte::deckAnyShown(g_window) ? 0 : g_idle + 1;
+    if (g_idle < kPollsAfter) g_tick.start(app, kPollMs, &tick);
+}
+
+void shown(unsigned level, bool on) {
+    bmw::PluginApp* app = nbte::app();
+    if (!app) return;
+    nbte::deckShown(g_window, app, level, on);
+    if (!on) return;
+    if (level == 0) {
+        char path[220], version[24] = "";
+        bool found = nbte::deckFind();
+        if (found) {
+            snprintf(path, sizeof path, "%s/Deck/version.txt", nbte::deckServer().plugins);
+            nbte::deckRead(path, version, sizeof version);
+        }
+        bool fresh = found && strncmp(version, "1.", 2) == 0 && strtol(version + 2, 0, 10) >= 6;
+        app->updateModel(kModelLabel, fresh ? "Apps " APPS_VERSION : "Needs App Installer 1.6.0 or newer");
     }
-    nbte::log("list: %u apps", g_rowCount);
+    g_idle = 0;
+    g_tick.start(app, kPollMs, &tick);
 }
 
-void openRow(unsigned row) {
-    if (row >= g_rowCount) { nbte::log("press: row %u of %u", row, g_rowCount); return; }
-    bool ok = nbte::openApp(g_rows[row].plugin);
-    nbte::log("open %s -> %s", g_rows[row].plugin, ok ? "ok" : "not available");
-    if (!ok && nbte::app()) showList(nbte::app());
-}
+void onListShown(bool on) { shown(0, on); }
+void onCardShown(bool on) { shown(1, on); }
+void onCard2Shown(bool on) { shown(2, on); }
 
-template <unsigned Row> bool onRow(const bmw::Parcel&) { openRow(Row); return true; }
-
-#define APPS_ROWS4(n) &onRow<n>, &onRow<n + 1>, &onRow<n + 2>, &onRow<n + 3>
-const nbte::ActionFn kRowHandlers[kMaxRows] = {APPS_ROWS4(0), APPS_ROWS4(4), APPS_ROWS4(8), APPS_ROWS4(12),
-                                               APPS_ROWS4(16), APPS_ROWS4(20)};
-
-void onFocus(bool focused) {
-    if (focused && nbte::app()) showList(nbte::app());
-}
+bool onSelect(const bmw::Parcel& p) { nbte::deckSelect(g_window, p); return true; }
+bool onPress(const bmw::Parcel&) { nbte::deckPress(g_window); return true; }
 
 bool start(bmw::PluginApp* app) {
-    for (unsigned i = 0; i < kMaxRows; i++) nbte::onAction(app, kFirstAction + i, kRowHandlers[i]);
-    nbte::onScreen(app, kMainState, bmw::kHandlerFocus, &onFocus);
-    app->updateModel(kModelVersion, "Apps " APPS_VERSION);
-    showList(app);
+    g_window.onOpenApp = &openOne;
+    nbte::onAction(app, kActPress, &onPress);
+    nbte::onAction(app, kActSelect, &onSelect);
+    nbte::onScreen(app, kListState, bmw::kHandlerShown, &onListShown);
+    nbte::onScreen(app, kCardState, bmw::kHandlerShown, &onCardShown);
+    nbte::onScreen(app, kCard2State, bmw::kHandlerShown, &onCard2Shown);
+    app->updateModel(kModelLabel, "Apps " APPS_VERSION);
     return true;
 }
 
