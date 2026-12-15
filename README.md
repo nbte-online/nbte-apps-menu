@@ -1,5 +1,8 @@
 # Apps
 
+![The Apps grid: installed apps, a badge for actions waiting](screenshot.png)
+![The store: official and Community apps](store.png)
+
 Ukrainian: [README.uk.md](README.uk.md)
 
 One row in the Communication menu that opens the app manager: a grid of the installed apps drawn by App Installer
