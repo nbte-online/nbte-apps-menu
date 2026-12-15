@@ -1,12 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Apps: one "Apps" row in My Vehicle that opens the app manager. App Installer's renderer (apps/deck, addapps-qnx)
-     draws it over these states: the installed apps (Open, Update, Remove), and "Get apps", the store with the
+<!-- Apps: one "Apps" row in the Communication menu (state 30) that opens the app manager. App Installer's renderer
+     (apps/deck, addapps-qnx)
+     draws it over these states: the installed apps (Open, Update, Remove), and "App Installer", the store with the
      Official and Community tabs. Each state holds only a list of blank rows (raListModel 740): the knob.
      selectAction 743 reports the row, a press (raAction 742) works the selection; focusEvents 70..72 let App
      Installer's daemon move the HMI between the depths (list, card, card over card). The label (model 741) is seen
      only while nothing is drawn over the screen. Ids shared with src/apps_app.cpp. -->
 <pluginApps>
-  <pluginApp applicationType="VehicleInformation" applicationWeight="215" text="Apps">
+  <pluginApp applicationType="Custom" applicationWeight="215" entryButtonFocusID="32753" insertStateID="30" text="Apps">
     <entryButton id="7" action="700" />
     <actions>
       <hmiAction id="700" target="720" />
@@ -28,11 +29,25 @@
       </raListModel>
       <textIdModel id="745" textId="1" />
       <imageIdModel id="746" imageId="57001" />
+      <!-- one more ConnectedDrive variant (App Installer handles the choice, T56): "ConnectedDrive" (pad 751) puts
+           the stock globe back on the ConnectedDrive tile -->
+      <raListModel id="770" modelType="CustomMapping">
+        <columns>
+          <column key="Notification_Icon" targetType="Asset" />
+          <column key="Notification_Text" targetType="String" defaultValue="2" />
+          <column key="NoMessageVisible" targetType="Boolean" />
+          <column key="NoMessage_Text" targetType="String" defaultValue="2" />
+        </columns>
+      </raListModel>
+      <textIdModel id="771" textId="3" />
+      <imageIdModel id="772" imageId="57002" />
     </models>
     <events>
       <focusEvent id="70" target="720" />
       <focusEvent id="71" target="722" />
       <focusEvent id="72" target="724" />
+      <!-- Home (T57): a stock section; App Installer's state hook turns the request for 726 into the section's -->
+      <focusEvent id="73" target="726" />
     </events>
     <hmiStates>
       <hmiState id="720" text="Apps">
@@ -51,9 +66,15 @@
           <list id="735" model="740" action="742" selectAction="743" />
         </components>
       </hmiState>
+      <hmiState id="726" parentId="720" text="Apps">
+        <components>
+          <list id="737" model="740" action="742" selectAction="743" />
+        </components>
+      </hmiState>
     </hmiStates>
     <hmiViews>
       <pad id="750" applicationType="OnlineServices" layoutType="LT_Table_ID6L_Pad_RHMI" widgetName="LT_Table_ID6L_Not_Pad" action="700" model="744" textModel="745" iconModel="746" weight="20"><properties><property id="55" value="9a4e2c71-3b8d-4f60-a1c5-7d2e8f0b1a75"/></properties></pad>
+      <pad id="751" applicationType="OnlineServices" layoutType="LT_Table_ID6L_Pad_RHMI" widgetName="LT_Table_ID6L_Not_Pad" model="770" textModel="771" iconModel="772" weight="10"><properties><property id="55" value="5d0c8b2e-6f14-4a7a-9e3b-2c81f6a4d051"/></properties></pad>
     </hmiViews>
   </pluginApp>
 </pluginApps>

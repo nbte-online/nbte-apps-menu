@@ -16,7 +16,7 @@ import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "vendor"))   # the nbte package (vendor/nbte -> sdk/nbte)
-from nbte import lineicon  # noqa: E402
+from nbte import chromeicon, lineicon  # noqa: E402
 
 LANGS = {"de": "Deutsch", "en-UK": "English (UK)", "en-US": "English (US)", "es-ES": "Espanol",
          "es-US": "Espanol (US)", "fr-FR": "Francais", "fr-CA": "Francais (CA)", "it": "Italiano",
@@ -24,17 +24,20 @@ LANGS = {"de": "Deutsch", "en-UK": "English (UK)", "en-US": "English (US)", "es-
 
 TEXT_PAD_ENTRY = 1          # textIdModel 745: pad row label in "Contents of main menu"
 TEXT_BLANK = 2              # defaultValue of the pad's String columns (CustomMapping needs an existing text id)
+TEXT_STOCK_ENTRY = 3        # textIdModel 771: the "ConnectedDrive" row (pad 751, the stock globe)
 IMAGE_PAD_PREVIEW = 57001   # imageIdModel 746: pad row preview
+IMAGE_STOCK_PREVIEW = 57002 # imageIdModel 772: preview of the "ConnectedDrive" row
 IMAGE_TILE = 57010          # the tile's large picture (src/apps_app.cpp kTileImage)
-TILE_SIZE = 150
+TILE_SIZE = 200             # the stock tile pictures (the ConnectedDrive globe) are about this size
 
-# The HMI plugin image path shows red and blue exchanged; the icons are white, kept for coloured variants.
+# The HMI plugin image path shows red and blue exchanged: the warm metal of the tile picture needs the swap.
 SWAP_RB = True
 
 LABELS = {
     TEXT_PAD_ENTRY: {"en": "Apps", "ru": "Приложения", "de": "Apps", "fr": "Applis", "it": "App", "es": "Apps",
                      "pt": "Apps"},
     TEXT_BLANK: {"en": " "},
+    TEXT_STOCK_ENTRY: {"en": "ConnectedDrive"},
 }
 
 
@@ -55,7 +58,8 @@ def main():
     images_zip = os.path.join(out, "Apps_ALL_Images.zip")
     with zipfile.ZipFile(images_zip, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("%d.png" % IMAGE_PAD_PREVIEW, lineicon.icon_png("apps", 160, swap_rb=SWAP_RB))
-        z.writestr("%d.png" % IMAGE_TILE, lineicon.icon_png("apps", TILE_SIZE, swap_rb=SWAP_RB))
+        z.writestr("%d.png" % IMAGE_STOCK_PREVIEW, lineicon.icon_png("globe", 160, swap_rb=SWAP_RB))
+        z.writestr("%d.png" % IMAGE_TILE, chromeicon.picture_png("apps", TILE_SIZE, swap_rb=SWAP_RB))
     print("wrote %s, %s" % (texts_zip, images_zip))
 
 

@@ -53,8 +53,11 @@ class TileTest(unittest.TestCase):
         fmt = re.search(r'"(%u apps installed)"', source()).group(1)
         columns = [c.get("key") for c in self.app.find("models/raListModel[@id='%s']" % self.pad.get("model"))
                    .iter("column")]
-        cells = [None, " ", None, fmt.replace("%u", "40")]
-        self.assertEqual(pad.overlong(self.pad.get("widgetName"), columns, cells), [])
+        actions = re.search(r'"(%u actions waiting)"', source()).group(1)
+        self.assertIn('"1 action waiting"', source())
+        for line in (fmt % 40, "1 action waiting", actions % 4000):
+            cells = [None, " ", None, line]
+            self.assertEqual(pad.overlong(self.pad.get("widgetName"), columns, cells), [])
 
 
 if __name__ == "__main__":

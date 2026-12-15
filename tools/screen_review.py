@@ -17,7 +17,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 
 from nbte.emu import screens                                                # noqa: E402
 
-APPS = ("m", 4, 5)                      # main menu > My Vehicle > Apps
+APPS = ("m", 1, 3)                      # main menu > Communication > Apps
 PAGES = [
     ("the list", APPS, (screens.TOP,)),
     ("App Installer opened from the list", None, ("key:ret",)),             # App Installer is always the first row

@@ -57,9 +57,10 @@ class AppsScreen(unittest.TestCase):
         states = [constant(source, n) for n in ("kListState", "kCardState", "kCard2State")]
         events = [constant(source, n) for n in ("kEventList", "kEventCard", "kEventCard2")]
         found = {int(s.get("id")): s for s in root.iter("hmiState")}
-        self.assertEqual(sorted(found), states)
+        self.assertEqual(sorted(found), states + [constant(source, "kSectionState")])
+        section = {constant(source, "kEventSection"): constant(source, "kSectionState")}   # Home (T57)
         self.assertEqual({int(e.get("id")): int(e.get("target")) for e in root.iter("focusEvent")},
-                         dict(zip(events, states)))
+                         {**dict(zip(events, states)), **section})
         ring, press, select = (constant(source, n) for n in ("kRingModel", "kActPress", "kActSelect"))
         for state in states:
             lists = list(found[state].iter("list"))
@@ -71,7 +72,7 @@ class AppsScreen(unittest.TestCase):
         self.assertEqual(found[states[2]].get("parentId"), str(states[1]))
 
     def test_needs_the_app_installer_that_draws_it(self):
-        self.assertEqual(ini_values(os.path.join(APP, "res", "nbtapp.ini"))["requires"], "app:Deck>=1.6.0")
+        self.assertEqual(ini_values(os.path.join(APP, "res", "nbtapp.ini"))["requires"], "app:Deck>=1.6.3")
 
 
 @unittest.skipUnless(MONOREPO, "the other apps are in the monorepo only")
