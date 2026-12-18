@@ -100,7 +100,9 @@ class ListedApps(unittest.TestCase):
             if values.get("requires") != "apps-menu":
                 continue
             entry = plugin_xml(res).find("pluginApp")
-            self.assertEqual((entry.get("applicationType"), entry.get("insertStateID")), ("Custom", "3"), res)
+            # the App Installer sits in ConnectedDrive's apps, next to Apps (owner 2026-12-18)
+            screen = "50" if os.path.basename(os.path.dirname(res)) == "deck" else "3"
+            self.assertEqual((entry.get("applicationType"), entry.get("insertStateID")), ("Custom", screen), res)
 
     def test_entry_focus_ids_are_unique(self):
         seen = {}

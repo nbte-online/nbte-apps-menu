@@ -1,0 +1,15 @@
+{
+  "name": "Apps",
+  "version": "0.4.6",
+  "sha256": "f003531b39aa4ce115cf0b8e8d73bb6e854bf7163f2caf45580b6f523e764e31",
+  "bytes": 60598,
+  "files": 7,
+  "released": "2026-12-16",
+  "notes": [
+    "Own home screen and Apps tile",
+    "Shows pending app actions and available updates"
+  ],
+  "requires": [
+    "app:Deck>=1.6.3"
+  ]
+}

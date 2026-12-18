@@ -14,7 +14,7 @@
 // The "Apps" main-menu tile: pad 750 (raListModel 744, LT_Table_ID6L_Not_Pad) shows a picture and how many apps are
 // installed; the user picks it once in Options > Contents of main menu (ConnectedDrive tile). A tap on the tile opens
 // the list (pad action 700); the knob opens the tile's own menu, as for stock tiles. On the Communication tile that
-// menu holds the "Apps" row (insertStateID 30 in Apps.xml), so the knob reaches the list in one more press.
+// menu held the "Apps" row (now ConnectedDrive, state 50), so the knob reaches the list in one more press.
 // Home (T57, an SDK example): App Installer calls nbte_open_home for the MENU key when /var/opt/nbtdeck/home-screen.txt
 // says "on": the same list opens with "aa open home", the six stock sections first ("@N": HMI state N,
 // opened through App Installer, see kSections), then every app, with no limit of six tiles.
@@ -25,7 +25,7 @@
 #include "nbte_pad.hpp"
 #include "nbte_attention.h"
 
-#define APPS_VERSION "0.4.6"
+#define APPS_VERSION "0.4.7"
 
 namespace {
 
@@ -163,9 +163,27 @@ void checkHome() {
     goState(kStockMainMenu);
 }
 
+/* The list state keeps "shown" after Back: ConnectedDrive's preview pane shows it (as App Installer's 710). The
+ * list's focus tells instead: lost with no card over it for two polls = Back to the menu, the window goes. Without
+ * this the window stayed over the menu after Back and kept drawing (the owner's lag, 2026-12-18). */
+bool g_listFocus;
+unsigned g_unfocused;
+
+void checkLeft() {
+    const nbte::DeckWindow& w = g_window;
+    bool left = w.open && w.shown[0] && !g_listFocus && !w.shown[1] && !w.shown[2];
+    if (!left) { g_unfocused = 0; return; }
+    if (++g_unfocused < 2) return;
+    g_unfocused = 0;
+    nbte::log("list left: close");
+    g_window.shown[0] = false;
+    nbte::deckClose(g_window);
+}
+
 void tick() {
     bmw::PluginApp* app = nbte::app();
     if (!app) return;
+    checkLeft();
     nbte::deckPoll(g_window, app);
     checkHome();
     g_idle = nbte::deckAnyShown(g_window) ? 0 : g_idle + 1;
@@ -194,6 +212,11 @@ void shown(unsigned level, bool on) {
 }
 
 void onListShown(bool on) { shown(0, on); }
+void onListFocus(bool on) {
+    g_listFocus = on;
+    if (on && !g_window.shown[0]) shown(0, true);   // back in the list after checkLeft closed the window
+    else if (bmw::PluginApp* app = nbte::app()) { g_idle = 0; g_tick.start(app, kPollMs, &tick); }
+}
 void onCardShown(bool on) { shown(1, on); }
 void onCard2Shown(bool on) { shown(2, on); }
 
@@ -205,6 +228,7 @@ bool start(bmw::PluginApp* app) {
     nbte::onAction(app, kActPress, &onPress);
     nbte::onAction(app, kActSelect, &onSelect);
     nbte::onScreen(app, kListState, bmw::kHandlerShown, &onListShown);
+    nbte::onScreen(app, kListState, bmw::kHandlerFocus, &onListFocus);
     nbte::onScreen(app, kCardState, bmw::kHandlerShown, &onCardShown);
     nbte::onScreen(app, kCard2State, bmw::kHandlerShown, &onCard2Shown);
     app->updateModel(kModelLabel, "");

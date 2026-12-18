@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<!-- Apps: one "Apps" row in the Communication menu (state 30) that opens the app manager. App Installer's renderer
+<!-- Apps: one "Apps" row in the ConnectedDrive apps menu (state 50) that opens the app manager. App Installer's renderer
      (apps/deck, addapps-qnx)
      draws it over these states: the installed apps (Open, Update, Remove), and "App Installer", the store with the
      Official and Community tabs. Each state holds only a list of blank rows (raListModel 740): the knob.
@@ -7,7 +7,7 @@
      Installer's daemon move the HMI between the depths (list, card, card over card). The label (model 741) is seen
      only while nothing is drawn over the screen. Ids shared with src/apps_app.cpp. -->
 <pluginApps>
-  <pluginApp applicationType="Custom" applicationWeight="215" entryButtonFocusID="32753" insertStateID="30" text="Apps">
+  <pluginApp applicationType="Custom" applicationWeight="215" entryButtonFocusID="32753" insertAfterFocusID="7514" insertStateID="50" text="Apps">
     <entryButton id="7" action="700" />
     <actions>
       <hmiAction id="700" target="720" />

@@ -1,0 +1,14 @@
+{
+  "name": "Apps",
+  "version": "0.4.7",
+  "sha256": "efeb61ced63befdef774f594588c07f2c1d0310271af35633e8432ecec401c16",
+  "bytes": 62339,
+  "files": 7,
+  "released": "2026-12-18",
+  "notes": [
+    "Only installed apps in the grid; Back from the grid closes the window (it used to stay and slow the whole HMI); screens in Russian when the HMI is Russian; lives in ConnectedDrive"
+  ],
+  "requires": [
+    "app:Deck>=1.6.3"
+  ]
+}

@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 
 from nbte.emu import guest, menu, tiles                                     # noqa: E402
 
-APPS = ("m", 1, 3)                      # main menu > Communication > Apps
+APPS = ("m", 3, 0)                      # main menu > ConnectedDrive > Apps
 HUB_LOG = "/dev/shmem/Apps-app.log"     # the Apps plugin writes "open <Plugin> -> ok" there
 DECK_MODEL = "/dev/shmem/addapps.txt"   # App Installer's window model: "quit" while the window is closed
 DECK_NAV = "/dev/shmem/nbtdeck/aa_nav"  # list | card | card2 | main | open:APP | closed
@@ -100,7 +100,7 @@ def same(first, second):
 
 
 def back_in_list(row, count):
-    """True once the list is back on the row the HMI list kept: Back from an app comes through the Communication
+    """True once the list is back on the row the HMI list kept: Back from an app comes through the ConnectedDrive
     menu and opens the window again (a new open after count; None: the same window, as from the store), in steps."""
     if count is not None and not opened_since(count):
         return False
@@ -155,7 +155,7 @@ def main(argv):
     failed = 0
     with menu.Walker(os.path.join(ROOT, "work")) as walk:
         if not open_apps(walk):
-            print("FAIL the Apps list does not open from the Communication menu")
+            print("FAIL the Apps list does not open from the ConnectedDrive menu")
             return 1
         wheel_to(0)
         for row in range(limit):
