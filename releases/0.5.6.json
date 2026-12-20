@@ -1,0 +1,15 @@
+{
+  "name": "Apps",
+  "version": "0.5.6",
+  "sha256": "c0fb05011646b32dc2d5ab3d1cc07800c82486d02932328e17d962004a1e6b86",
+  "bytes": 255044,
+  "files": 7,
+  "released": "2026-12-21",
+  "notes": [
+    "Apps has its own icon in ConnectedDrive, like the stock apps."
+  ],
+  "requires": [
+    "app:Deck>=1.6.29"
+  ],
+  "commit": "c8ba07eebf1ba3f0f2dbbe5f5b65aece98c9c5de"
+}

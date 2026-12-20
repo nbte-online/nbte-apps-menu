@@ -1,26 +1,49 @@
 # Apps
 
-![The Apps grid: installed apps, a badge for actions waiting](screenshot.png)
-![The store: official and Community apps](store.png)
+![Apps: the installed apps in a native iDrive list](screenshot.png)
+![ConnectedDrive: Apps and App Installer rows with their own icons, like Weather](connecteddrive.png)
+![App Installer: the "Show:" filter and the apps, native too](store.png)
 
 Ukrainian: [README.uk.md](README.uk.md)
 
-One row in the ConnectedDrive apps menu that opens the app manager: a grid of the **installed** apps drawn by App
-Installer (Deck >= 1.6.0); Apps itself and App Installer have no tile of their own (Deck >= 1.6.7). A press on an
+One row in the ConnectedDrive apps menu that opens the app manager: the **installed** apps as a native iDrive list
+(0.5.4 with App Installer 1.6.32; before, a grid App Installer drew over the HMI, still there with
+`addapps_view=overlay`, see "How it works"); Apps itself and App Installer have no tile of their own (Deck >= 1.6.7). A press on an
 installed app opens it at once (Deck >= 1.6.3); an app with no screen of its own (`headless=yes`, Diag) shows its
 card here with a line about what it is doing (Diag: its logs and when nbte.online last took them, Deck >= 1.6.22).
 Apps not on the unit are only in App Installer's store (Deck >= 1.6.22, before they were tiles here too): the first
-tile, **App Installer**, is the store (Add apps, with the Official and the Community tabs), and Update and Remove
+row, **App Installer**, is the store (Add apps, with the Official and the Community tabs), and Update and Remove
 live in its cards. From 0.4.7 the row is in the ConnectedDrive apps menu (`insertStateID="50"`, after the stock
 apps row `7514`, next to the App Installer row), where an owner looks for apps; 0.4.3-0.4.6 had it in
 Communication, earlier versions in My Vehicle. Tested in the emulator: the HMI ignores `insertStateID` for
 `applicationType="VehicleInformation"`, and a state that does not exist gives no row at all (no fallback by XML).
+
+## Status (2026-12-20)
+
+- On the car (2026-12-18, 0.4.6): Apps opened, but it listed apps that were not installed and the head unit stayed
+  slow after Back. Both are fixed in 0.4.7, checked in the emulator.
+- Not yet on the car: the native iDrive lists (0.5.4 and later).
 
 ## How it works
 
 - Apps 0.3.0 has no drawing of its own: its screen sends `aa open apps` to deck-qnx, whose renderer (`addapps-qnx`)
   draws the window over the HMI. Knob, press and Back go through hidden HMI lists, the same code App Installer uses
   (`sdk/nbte/c/nbte_deck_window.hpp`). Without App Installer 1.6.0 or newer the screen says so.
+- Native view (0.5.0, App Installer 1.6.26): with `addapps_view=native` in `/var/opt/nbtdeck/deck.conf` nothing is
+  drawn over the HMI. App Installer's daemon writes the rows and Apps puts them into its own HMI lists, with the app
+  icons from its ImageDB (`res/app_icons.zip`, the same pictures and ids as App Installer's). Home is native too
+  (0.5.1, App Installer 1.6.27): a row a tile, the tile's options as button rows; Move carries the tile to the row
+  pressed next. Russian in the native lists too (0.5.2, App Installer 1.6.29): the rows go as UTF-16 strings,
+  which the HMI shows whole, not as Latin-1 char strings. Since 0.5.3 the title ("Приложения", "Главный экран") too.
+  Since 0.5.4 (App Installer 1.6.32) native is the default; the title follows the window ("App Installer" for the
+  store inside Apps), and long rows are shortened ("Name - Update 1.3.0"). Since 0.5.5 (App Installer 1.6.33) only
+  `addapps_view=overlay` or `list` brings the overlay back: `grid`, the old default left in old plugin folders,
+  counts as native, so an update never carries it over the new default.
+- Icons (0.5.6, App Installer 1.6.39): the Apps row in ConnectedDrive has an icon as the stock rows and Weather do
+  (`imageModel` of its entry button, drawn by `sdk/nbte/lineicon.py`), App Installer's row too. In the native lists
+  every action row has an icon in the tiles' style: Install, Update, Open, Remove, Back, Restart iDrive, Home's
+  Move / Show / Hide / Size / Done, and the filter row "Show: ..." two arrows, so it reads as a row that changes when
+  pressed.
 - The list is every installed plugin with an `nbtapp.ini` (its `title=`, version from `version.txt`); the summary and
   the latest version come from the account's catalog. Since 0.4.7 Apps lists only what is installed; new apps are
   got in App Installer. Remove (pressed twice) never touches App Installer or Apps.
@@ -68,4 +91,8 @@ The SDK examples (`sdk/examples/`) do exactly this.
 | `python3 tools/open_check.py [--rows N]` | Opens Apps from the ConnectedDrive apps menu, presses every row and reports which ones open a screen and whether Back returns to the same row (App Installer's window model is the measure). About 10 minutes. |
 | `python3 tools/screen_review.py` | (0.2.x) The list, App Installer opened from it, back in the list, on one picture. |
 
-Tested in the emulator only; not yet on a car.
+These checks run in the emulator.
+
+## Contact
+
+Questions, ideas, bug reports: info@nbte.online. Install the apps on your car: [nbte.online](https://nbte.online).

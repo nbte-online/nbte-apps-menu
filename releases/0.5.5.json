@@ -1,0 +1,15 @@
+{
+  "name": "Apps",
+  "version": "0.5.5",
+  "sha256": "b0f9c82f07972438ac6f40f6235912ed87f2f36e00b7dd5bdac5859f44393566",
+  "bytes": 197515,
+  "files": 7,
+  "released": "2026-12-20",
+  "notes": [
+    "The installed apps as a native iDrive list, in Russian too"
+  ],
+  "requires": [
+    "app:Deck>=1.6.29"
+  ],
+  "commit": "dc7357c711068cbdb2618537e1421bfe60eb25ca"
+}

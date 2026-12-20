@@ -48,6 +48,11 @@ def constant(source, name):
     return int(re.search(r"\b%s = (\d+)[;,]" % name, source).group(1))
 
 
+def constants(source, name):
+    """The values of `const unsigned name[] = {a, b, c}`."""
+    return [int(v) for v in re.search(r"\b%s\[\] = \{([\d, ]+)\}" % name, source).group(1).split(",")]
+
+
 class AppsScreen(unittest.TestCase):
     """The manager screen of Apps itself: states with the knob list, events to them, ids as in the source."""
 
@@ -62,17 +67,25 @@ class AppsScreen(unittest.TestCase):
         self.assertEqual({int(e.get("id")): int(e.get("target")) for e in root.iter("focusEvent")},
                          {**dict(zip(events, states)), **section})
         ring, press, select = (constant(source, n) for n in ("kRingModel", "kActPress", "kActSelect"))
-        for state in states:
-            lists = list(found[state].iter("list"))
-            self.assertEqual(len(lists), 1, state)
-            self.assertEqual((int(lists[0].get("model")), int(lists[0].get("action")),
-                              int(lists[0].get("selectAction"))), (ring, press, select))
+        rings, natives = constants(source, "kRingLists"), constants(source, "kNativeLists")
+        models, presses = constants(source, "kNativeModels"), constants(source, "kActNativePress")
+        for depth, state in enumerate(states):    # the blank rows and the native rows (0.5.0), one shown at a time
+            lists = {int(item.get("id")): item for item in found[state].iter("list")}
+            self.assertEqual(sorted(lists), [rings[depth], natives[depth]], state)
+            ring_list, native_list = lists[rings[depth]], lists[natives[depth]]
+            self.assertEqual((int(ring_list.get("model")), int(ring_list.get("action")),
+                              int(ring_list.get("selectAction"))), (ring, press, select))
+            self.assertEqual((int(native_list.get("model")), int(native_list.get("action")),
+                              int(native_list.get("selectAction"))), (models[depth], presses[depth], select))
+            widths = {p.get("id"): p.get("value") for p in native_list.iter("property")}
+            self.assertEqual(widths, {"6": "64,700"})   # LIST_COLUMNWIDTH: the icon, then the text
         self.assertEqual(int(root.find(".//entryButton/..").find("actions/hmiAction").get("target")), states[0])
         self.assertEqual(found[states[1]].get("parentId"), str(states[0]))
         self.assertEqual(found[states[2]].get("parentId"), str(states[1]))
 
     def test_needs_the_app_installer_that_draws_it(self):
-        self.assertEqual(ini_values(os.path.join(APP, "res", "nbtapp.ini"))["requires"], "app:Deck>=1.6.3")
+        """1.6.29 writes the rows of the native view in the HMI language, wrapped by characters (1.6.27: Home rows)."""
+        self.assertEqual(ini_values(os.path.join(APP, "res", "nbtapp.ini"))["requires"], "app:Deck>=1.6.29")
 
 
 @unittest.skipUnless(MONOREPO, "the other apps are in the monorepo only")

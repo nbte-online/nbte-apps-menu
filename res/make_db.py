@@ -6,7 +6,9 @@
 
 Why: the pad row in "Contents of main menu" reads its label from a textIdModel and its preview from an
 imageIdModel; the tile's picture is an ImageDB id too (sdk/nbte/c/nbte_pad.hpp). Every id used in Apps.xml and
-src/apps_app.cpp must exist here.
+src/apps_app.cpp must exist here. The app icons of the native lists (ids 1..N, named by App Installer's daemon in
+its rows, sdk/nbte/c/nbte_deck_rows.h) come from res/app_icons.zip, App Installer's own icons (apps/deck/res/
+make_images.py refreshes the copy).
 
 Usage: python3 res/make_db.py [outdir]   (default: res/)
 """
@@ -26,6 +28,7 @@ TEXT_PAD_ENTRY = 1          # textIdModel 745: pad row label in "Contents of mai
 TEXT_BLANK = 2              # defaultValue of the pad's String columns (CustomMapping needs an existing text id)
 TEXT_STOCK_ENTRY = 3        # textIdModel 771: the "ConnectedDrive" row (pad 751, the stock globe)
 IMAGE_PAD_PREVIEW = 57001   # imageIdModel 746: pad row preview
+IMAGE_ENTRY = 57003         # imageIdModel 790: icon of the "Apps" row in ConnectedDrive, as Weather's (nbte.lineicon)
 IMAGE_STOCK_PREVIEW = 57002 # imageIdModel 772: preview of the "ConnectedDrive" row
 IMAGE_TILE = 57010          # the tile's large picture (src/apps_app.cpp kTileImage)
 TILE_SIZE = 200             # the stock tile pictures (the ConnectedDrive globe) are about this size
@@ -58,8 +61,12 @@ def main():
     images_zip = os.path.join(out, "Apps_ALL_Images.zip")
     with zipfile.ZipFile(images_zip, "w", zipfile.ZIP_DEFLATED) as z:
         z.writestr("%d.png" % IMAGE_PAD_PREVIEW, lineicon.icon_png("apps", 160, swap_rb=SWAP_RB))
+        z.writestr("%d.png" % IMAGE_ENTRY, lineicon.icon_png("apps", swap_rb=SWAP_RB))
         z.writestr("%d.png" % IMAGE_STOCK_PREVIEW, lineicon.icon_png("globe", 160, swap_rb=SWAP_RB))
         z.writestr("%d.png" % IMAGE_TILE, chromeicon.picture_png("apps", TILE_SIZE, swap_rb=SWAP_RB))
+        with zipfile.ZipFile(os.path.join(HERE, "app_icons.zip")) as icons:   # list rows: no R/B swap there
+            for name in icons.namelist():
+                z.writestr(name, icons.read(name))
     print("wrote %s, %s" % (texts_zip, images_zip))
 
 

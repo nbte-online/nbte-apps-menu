@@ -5,18 +5,28 @@
      Official and Community tabs. Each state holds only a list of blank rows (raListModel 740): the knob.
      selectAction 743 reports the row, a press (raAction 742) works the selection; focusEvents 70..72 let App
      Installer's daemon move the HMI between the depths (list, card, card over card). The label (model 741) is seen
-     only while nothing is drawn over the screen. Ids shared with src/apps_app.cpp. -->
+     only while nothing is drawn over the screen. Ids shared with src/apps_app.cpp.
+     Native view (Apps >= 0.5.0, App Installer >= 1.6.26 with addapps_view=native): each state also holds a list of
+     the window's real rows (raListModel 780 / 782 / 784: the icon's ImageID, the text; LIST_COLUMNWIDTH property 6),
+     filled from App Installer's daemon (sdk nbte_deck_list.hpp); the plugin shows either it or the blank rows. -->
 <pluginApps>
   <pluginApp applicationType="Custom" applicationWeight="215" entryButtonFocusID="32753" insertAfterFocusID="7514" insertStateID="50" text="Apps">
-    <entryButton id="7" action="700" />
+    <entryButton id="7" action="700" imageModel="790" />
     <actions>
       <hmiAction id="700" target="720" />
       <raAction id="742" />
       <raAction id="743" />
+      <raAction id="786" />
+      <raAction id="787" />
+      <raAction id="788" />
     </actions>
     <models>
       <raDataModel id="741" />
+      <raDataModel id="789" /><!-- the states' title: "Apps" or "Home" (Apps 0.5.1) -->
       <raListModel id="740" />
+      <raListModel id="780" />
+      <raListModel id="782" />
+      <raListModel id="784" />
       <!-- the "Apps" main-menu tile (pad 750): LT_Table_ID6L_Not_Pad, a large picture and one line under it;
            a tap on the tile runs action 700 (opens the list), the knob opens the tile's own menu -->
       <raListModel id="744" modelType="CustomMapping">
@@ -29,6 +39,7 @@
       </raListModel>
       <textIdModel id="745" textId="1" />
       <imageIdModel id="746" imageId="57001" />
+      <imageIdModel id="790" imageId="57003" /><!-- icon of the "Apps" row in ConnectedDrive -->
       <!-- one more ConnectedDrive variant (App Installer handles the choice, T56): "ConnectedDrive" (pad 751) puts
            the stock globe back on the ConnectedDrive tile -->
       <raListModel id="770" modelType="CustomMapping">
@@ -50,20 +61,23 @@
       <focusEvent id="73" target="726" />
     </events>
     <hmiStates>
-      <hmiState id="720" text="Apps">
+      <hmiState id="720" text="Apps" textModel="789">
         <components>
           <label id="761" model="741" text="Apps" />
           <list id="731" model="740" action="742" selectAction="743" />
+          <list id="781" model="780" action="786" selectAction="743"><properties><property id="6" value="64,700"/></properties></list>
         </components>
       </hmiState>
-      <hmiState id="722" parentId="720" text="Apps">
+      <hmiState id="722" parentId="720" text="Apps" textModel="789">
         <components>
           <list id="733" model="740" action="742" selectAction="743" />
+          <list id="783" model="782" action="787" selectAction="743"><properties><property id="6" value="64,700"/></properties></list>
         </components>
       </hmiState>
-      <hmiState id="724" parentId="722" text="Apps">
+      <hmiState id="724" parentId="722" text="Apps" textModel="789">
         <components>
           <list id="735" model="740" action="742" selectAction="743" />
+          <list id="785" model="784" action="788" selectAction="743"><properties><property id="6" value="64,700"/></properties></list>
         </components>
       </hmiState>
       <hmiState id="726" parentId="720" text="Apps">
