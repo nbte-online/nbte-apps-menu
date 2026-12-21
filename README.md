@@ -47,6 +47,8 @@ Communication, earlier versions in My Vehicle. Tested in the emulator: the HMI i
 - The list is every installed plugin with an `nbtapp.ini` (its `title=`, version from `version.txt`); the summary and
   the latest version come from the account's catalog. Since 0.4.7 Apps lists only what is installed; new apps are
   got in App Installer. Remove (pressed twice) never touches App Installer or Apps.
+  A row of Apps is the app's name alone (App Installer 1.6.40): the version and installed or not are shown in
+  App Installer, Apps is there to open the app.
 - Language (0.4.7, App Installer 1.6.22): on open the plugin asks the HMI for its language and writes it to
   `/dev/shmem/nbtdeck/hmi_lang`; with Russian the screens are in Russian (`apps/deck/src/aa_lang.c`) and an app's
   summary comes from its `summary_ru=`. Other languages stay English.
