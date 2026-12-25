@@ -34,7 +34,7 @@
 #include "nbte_text.hpp"
 #include "nbte_attention.h"
 
-#define APPS_VERSION "0.5.6"
+#define APPS_VERSION "0.5.8"
 
 namespace {
 
@@ -158,7 +158,8 @@ bool openOne(const char* name) {
     return false;
 }
 
-/* Which screen the daemon's window shows: 'h' Home, 'a' Apps, 's' the store (App Installer inside Apps), 0 none. */
+/* Which screen the daemon's window shows: 'h' Home, 'a' Apps, 'r' the running apps,
+ * 's' the store (App Installer inside Apps), 0 none. */
 char windowMode() {
     static char model[8192];
     int n = nbte::deckRead("/dev/shmem/addapps.txt", model, sizeof model - 1);
@@ -166,11 +167,12 @@ char windowMode() {
     model[n] = 0;
     if (strstr(model, "mode\thome\n")) return 'h';
     if (strstr(model, "mode\tapps\n")) return 'a';
+    if (strstr(model, "mode\trunning\n")) return 'r';
     return strncmp(model, "quit", 4) ? 's' : 0;
 }
 
 /* The title of the list states in the HMI language (a UTF-16 string, so Russian shows: nbte_text.hpp): Home, Apps,
- * or App Installer once a row of Apps opened the store. Sent again only when it changes, or with force (a new
+ * or App Installer / Running once a row of Apps opened them. Sent again only when it changes, or with force (a new
  * opening: the HMI language may have changed). */
 void showTitle(bmw::PluginApp* app, bool force = true) {
     static char shownMode;
@@ -181,6 +183,7 @@ void showTitle(bmw::PluginApp* app, bool force = true) {
     const bool ru = !strcmp(nbte::hmiLanguage(), "ru");
     if (mode == 'h') nbte::updateText(app, kModelTitle, ru ? "Главный экран" : "Home");
     else if (mode == 's') nbte::updateText(app, kModelTitle, ru ? "Установка приложений" : "App Installer");
+    else if (mode == 'r') nbte::updateText(app, kModelTitle, ru ? "Запущенные" : "Running");
     else nbte::updateText(app, kModelTitle, ru ? "Приложения" : "Apps");
 }
 

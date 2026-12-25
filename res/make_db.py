@@ -33,9 +33,6 @@ IMAGE_STOCK_PREVIEW = 57002 # imageIdModel 772: preview of the "ConnectedDrive" 
 IMAGE_TILE = 57010          # the tile's large picture (src/apps_app.cpp kTileImage)
 TILE_SIZE = 200             # the stock tile pictures (the ConnectedDrive globe) are about this size
 
-# The HMI plugin image path shows red and blue exchanged: the warm metal of the tile picture needs the swap.
-SWAP_RB = True
-
 LABELS = {
     TEXT_PAD_ENTRY: {"en": "Apps", "ru": "Приложения", "de": "Apps", "fr": "Applis", "it": "App", "es": "Apps",
                      "pt": "Apps"},
@@ -60,11 +57,11 @@ def main():
             z.writestr(lang + ".txt", body.encode("utf-8"))
     images_zip = os.path.join(out, "Apps_ALL_Images.zip")
     with zipfile.ZipFile(images_zip, "w", zipfile.ZIP_DEFLATED) as z:
-        z.writestr("%d.png" % IMAGE_PAD_PREVIEW, lineicon.icon_png("apps", 160, swap_rb=SWAP_RB))
-        z.writestr("%d.png" % IMAGE_ENTRY, lineicon.icon_png("apps", swap_rb=SWAP_RB))
-        z.writestr("%d.png" % IMAGE_STOCK_PREVIEW, lineicon.icon_png("globe", 160, swap_rb=SWAP_RB))
-        z.writestr("%d.png" % IMAGE_TILE, chromeicon.picture_png("apps", TILE_SIZE, swap_rb=SWAP_RB))
-        with zipfile.ZipFile(os.path.join(HERE, "app_icons.zip")) as icons:   # list rows: no R/B swap there
+        z.writestr("%d.png" % IMAGE_PAD_PREVIEW, lineicon.icon_png("apps", 160))
+        z.writestr("%d.png" % IMAGE_ENTRY, lineicon.icon_png("apps"))
+        z.writestr("%d.png" % IMAGE_STOCK_PREVIEW, lineicon.icon_png("globe", 160))
+        z.writestr("%d.png" % IMAGE_TILE, chromeicon.picture_png("apps", TILE_SIZE))
+        with zipfile.ZipFile(os.path.join(HERE, "app_icons.zip")) as icons:
             for name in icons.namelist():
                 z.writestr(name, icons.read(name))
     print("wrote %s, %s" % (texts_zip, images_zip))

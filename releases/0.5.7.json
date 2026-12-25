@@ -1,0 +1,15 @@
+{
+  "name": "Apps",
+  "version": "0.5.7",
+  "sha256": "1e339107319e1b86a8727da816af722b2d63e72fa43e3bc98575e30a919a3597",
+  "bytes": 258236,
+  "files": 7,
+  "released": "2026-12-23",
+  "notes": [
+    "App icons in their true colours"
+  ],
+  "requires": [
+    "app:Deck>=1.6.29"
+  ],
+  "commit": "f4bb7d1e583457bc7ce121856de95331c18b4309"
+}

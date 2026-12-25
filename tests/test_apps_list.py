@@ -105,7 +105,8 @@ class ListedApps(unittest.TestCase):
     def test_every_listed_app_can_be_opened(self):
         for res, _ in listed_apps():
             sources = "".join(read(p) for p in glob.glob(os.path.join(os.path.dirname(res), "src", "*.cpp")))
-            self.assertIn("NBTE_OPEN_SCREEN(", sources, res)
+            # the macro, or an own nbte_open_screen() when the app picks its screen (EngineMon: the start screen)
+            self.assertTrue("NBTE_OPEN_SCREEN(" in sources or "void nbte_open_screen()" in sources, res)
             self.assertTrue(list(plugin_xml(res).iter("focusEvent")), "%s: no <focusEvent> to open" % res)
 
     def test_apps_only_in_the_list_hook_to_screen_3(self):

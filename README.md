@@ -13,7 +13,8 @@ installed app opens it at once (Deck >= 1.6.3); an app with no screen of its own
 card here with a line about what it is doing (Diag: its logs and when nbte.online last took them, Deck >= 1.6.22).
 Apps not on the unit are only in App Installer's store (Deck >= 1.6.22, before they were tiles here too): the first
 row, **App Installer**, is the store (Add apps, with the Official and the Community tabs), and Update and Remove
-live in its cards. From 0.4.7 the row is in the ConnectedDrive apps menu (`insertStateID="50"`, after the stock
+live in its cards. The last row, **Running** (Deck >= 1.6.42), shows the memory and CPU of the running apps and stops
+them. From 0.4.7 the row is in the ConnectedDrive apps menu (`insertStateID="50"`, after the stock
 apps row `7514`, next to the App Installer row), where an owner looks for apps; 0.4.3-0.4.6 had it in
 Communication, earlier versions in My Vehicle. Tested in the emulator: the HMI ignores `insertStateID` for
 `applicationType="VehicleInformation"`, and a state that does not exist gives no row at all (no fallback by XML).

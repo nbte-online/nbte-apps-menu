@@ -13,7 +13,8 @@ English: [README.md](README.md)
 (`headless=yes`, Diag) показує тут свою картку з рядком про те, що він зараз робить (Diag: його логи й коли
 nbte.online їх востаннє забрав, Deck ≥ 1.6.22). Невстановлені застосунки є лише в магазині App Installer
 (Deck ≥ 1.6.22, раніше вони були й плитками тут): перший рядок, **App Installer**, — магазин (Add apps, вкладки
-Official і Community), а Update і Remove — у його картках. З 0.4.7 рядок стоїть у меню застосунків ConnectedDrive
+Official і Community), а Update і Remove — у його картках. Останній рядок, **Running** (Deck ≥ 1.6.42), показує
+пам'ять і CPU запущених застосунків і зупиняє їх. З 0.4.7 рядок стоїть у меню застосунків ConnectedDrive
 (`insertStateID="50"`, після стокового рядка застосунків `7514`, поруч із рядком App Installer), де власник шукає
 застосунки; 0.4.3–0.4.6 мали його в Communication, раніші версії — у My Vehicle. Перевірено в емуляторі: для
 `applicationType="VehicleInformation"` HMI `insertStateID` ігнорує, а неіснуючий стан дає відсутність рядка взагалі

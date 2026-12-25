@@ -1,0 +1,17 @@
+{
+  "name": "Apps",
+  "version": "0.5.8",
+  "sha256": "3ec909ff2ec83b02a21af71a6173cffd7b70c102fa6284a59dee761b6dd37864",
+  "bytes": 262845,
+  "files": 7,
+  "released": "2026-12-25",
+  "notes": [
+    "Running, the last row of Apps: memory and CPU of the running apps, two presses stop one",
+    "BACK on the home screen can open Running (off by default)",
+    "Marks and icons follow the accent colour of the theme"
+  ],
+  "requires": [
+    "app:Deck>=1.6.29"
+  ],
+  "commit": "07f246a3628239adc5b734056680eda19830d2e9"
+}

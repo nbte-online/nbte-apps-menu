@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """screen_review - the Apps list in the emulator on one picture: the list, an app opened from it, back in the list.
 
-Emulator only. The list is reached through the menus, so the path below is by position: English HMI and the plugin
-set of this repository.
+Emulator only. UiLab opens the list by its plugin name, so the coding and the language do not matter.
 
   screen_review.py                 the sheet in work/apps-screen.png
   screen_review.py --out FILE.png
@@ -17,7 +16,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(
 
 from nbte.emu import screens                                                # noqa: E402
 
-APPS = ("m", 1, 3)                      # main menu > Communication > Apps
+APPS = ("app", "Apps")
 PAGES = [
     ("the list", APPS, (screens.TOP,)),
     ("App Installer opened from the list", None, ("key:ret",)),             # App Installer is always the first row
