@@ -34,7 +34,7 @@
 #include "nbte_text.hpp"
 #include "nbte_attention.h"
 
-#define APPS_VERSION "0.5.8"
+#define APPS_VERSION "0.5.9"
 
 namespace {
 
@@ -51,7 +51,7 @@ const unsigned kStockPadModel = 770;   // pad 751: the stock ConnectedDrive vari
 // its own state 726: the request runs on the HMI thread, where App Installer's hook asks for the section instead.
 const unsigned kSectionState = 726, kEventSection = 73;
 const unsigned kSections[] = {20, 30, 40, 50, 60, 1502};
-const unsigned kGlobe = 0x5000070d;                     // the HMI's own ConnectedDrive globe (theme resource)
+const unsigned kGlobe = 0x5000080d;   // the HMI's own globe: id 2061, START_MAIN_PADS_CDR_CONTENT_LOCKED
 const unsigned kPollMs = 250, kPollsAfter = 8;          // a few polls after the last state went: the window closes
 
 void logLine(const char* line) { nbte::log("%s", line); }

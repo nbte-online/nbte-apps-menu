@@ -1,0 +1,15 @@
+{
+  "name": "Apps",
+  "version": "0.5.9",
+  "sha256": "6f8b2fa3cdda951e9ea3a73f1fb4577b08f684d64b72b1acb07b155fafc82c9a",
+  "bytes": 262845,
+  "files": 7,
+  "released": "2026-12-27",
+  "notes": [
+    "The ConnectedDrive card shows the globe again, not a gauge"
+  ],
+  "requires": [
+    "app:Deck>=1.6.29"
+  ],
+  "commit": "f537b2c16c74383ba8bea6f266a32b066371d073"
+}
